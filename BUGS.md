@@ -73,10 +73,10 @@ Total mutations: 19
 
 ## Framework Coverage
 
-| Property | bespoke | bespokeRecursive | typeBased | basaltTypedSized | basaltNaive | basaltTypedSizedPlain | basaltTypedSizedBytes | basaltTypedSizedRandom | basaltTypedSizedFuzz | basaltTypedSizedFuzzCmp | basaltTypedSizedHybrid | basaltTypedSizedHybridCmp | basaltNaivePlain | basaltNaiveBytes | basaltNaiveRandom | basaltNaiveFuzz | basaltNaiveFuzzCmp | basaltNaiveHybrid | basaltNaiveHybridCmp |
-|----------|--------:|-----------------:|----------:|-----------------:|------------:|----------------------:|----------------------:|-----------------------:|---------------------:|------------------------:|-----------------------:|--------------------------:|-----------------:|-----------------:|------------------:|----------------:|-------------------:|------------------:|---------------------:|
-| `SinglePreserve` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `MultiPreserve` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Property | bespoke | bespokeRecursive | typeBased | basaltTypedSized | basaltNaive | basaltScoped | basaltTypedSizedPlain | basaltTypedSizedBytes | basaltTypedSizedRandom | basaltTypedSizedFuzz | basaltTypedSizedFuzzCmp | basaltTypedSizedHybrid | basaltTypedSizedHybridCmp | basaltNaivePlain | basaltNaiveBytes | basaltNaiveRandom | basaltNaiveFuzz | basaltNaiveFuzzCmp | basaltNaiveHybrid | basaltNaiveHybridCmp | basaltScopedPlain | basaltScopedBytes | basaltScopedRandom | basaltScopedFuzz | basaltScopedFuzzCmp | basaltScopedHybrid | basaltScopedHybridCmp |
+|----------|--------:|-----------------:|----------:|-----------------:|------------:|-------------:|----------------------:|----------------------:|-----------------------:|---------------------:|------------------------:|-----------------------:|--------------------------:|-----------------:|-----------------:|------------------:|----------------:|-------------------:|------------------:|---------------------:|------------------:|------------------:|-------------------:|-----------------:|--------------------:|-------------------:|----------------------:|
+| `SinglePreserve` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `MultiPreserve` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ## Bug Details
 

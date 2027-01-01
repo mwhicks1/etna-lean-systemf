@@ -11,7 +11,7 @@ and Racket workloads do; Rocq's version is a mutant, see below), with a second b
 ported from the Racket workload (etna-racket-systemf, `src/Generation.rkt`). Types and terms use de Bruijn indices for both term
 and type variables. The shared runner, test loop and property combinators come from
 [etna-lean-lib](https://github.com/alpaylan/etna-lean-lib).
-Two more strategies, in the `basalt/` subpackage, run the same properties under Basalt generators,
+Three more strategies, in the `basalt/` subpackage, run the same properties under Basalt generators,
 and each of them also under each of Basalt's backends ([Basalt strategies](#basalt-strategies)).
 Part of [ephyra](https://github.com/datadog-labs/ephyra) (bug quantification).
 
@@ -131,7 +131,7 @@ results/systemf-basalt-seed0.jsonl   `basaltTypedSized`'s campaign
     generators (`fetch-candidate-typs`, `gen:cand`, `gen:replace-typ`) are the working versions,
     and (4) its sizes are 4 and 4 (Rocq: 5 and 5). Each difference is noted in `Strategies.lean`
     (`Racket.*`, `TermAlgorithm.recursiveBodies`).
-  - `basaltTypedSized` and `basaltNaive`: Basalt generators, in the `basalt/` subpackage, and
+  - `basaltTypedSized`, `basaltNaive` and `basaltScoped`: Basalt generators, in the `basalt/` subpackage, and
     `<generator><Mode>`, one of them under one of Basalt's backends
     ([Basalt strategies](#basalt-strategies)).
   - `typeBased`: derived `Arbitrary` for `Typ` and `Term` (the Rocq workload has no type-based
@@ -204,7 +204,7 @@ is in) and a `[tasks.bug]` block (the invariant the mutant breaks, and how).
 
 ## Basalt strategies
 
-Two more strategies, `basaltTypedSized` and `basaltNaive`, run the same 2 properties (the active `Impl.lean`'s
+Three more strategies, `basaltTypedSized`, `basaltNaive` and `basaltScoped`, run the same 2 properties (the active `Impl.lean`'s
 `Spec.props`, called, not copied) under [Basalt](https://github.com/hgoldstein95/basalt) (commit
 `08d314691a93f5c749e1bf578cc0b4d1736104d6`), a library of random generators for PBT, as
 etna-lean-stlc's Basalt strategies do. There is no unbounded `basaltTyped` (STLC has one, below).
@@ -258,8 +258,15 @@ at 2·10^4).
 
 `basaltNaive` (`basalt/BasaltSystemF/Naive.lean`: `genTermNaive 5`) is the Basalt counterpart of
 `typeBased`: every constructor of `Typ` and `Term` equally likely, depth at most 5, indices drawn
-from `[0, 3]` whatever the context, so nearly every term is ill-typed (99.5% are discarded): a weak
+from `[0, 3]` whatever the context, so nearly every term is ill-typed (99.4% are discarded): a weak
 generator.
+
+`basaltScoped` (`basalt/BasaltSystemF/Scoped.lean`: `genTermScoped 5 0 0`) keeps `basaltNaive`'s
+constructors but only well-scoped closed terms: every term variable's index is below the number of
+`Abs` around it and every type variable's below the number of `TAbs` and `All` around it (as
+`getVar` and `getBound` count), so every term is well formed and only its typing is left to chance.
+On 10^4 draws (seed 7) the properties discard 86% of its terms (`basaltNaive`: 99.4%;
+`basaltTypedSized`: none).
 
 Each property draws its one `Term` argument from the generator, then `assume`s on `none` and
 `check`s on `some b` (`basalt/BasaltSystemF/Props.lean`).
@@ -272,7 +279,7 @@ source:
 cd basalt
 lake exe cache get
 lake build
-lake exe etna_basalt SystemF active <property|all> <basaltTypedSized|basaltNaive> [--seed N] [--attempts N]
+lake exe etna_basalt SystemF active <property|all> <basaltTypedSized|basaltNaive|basaltScoped> [--seed N] [--attempts N]
                      [--shrink] [--shrink-steps N]
 ```
 

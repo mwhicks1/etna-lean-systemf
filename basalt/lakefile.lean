@@ -30,9 +30,10 @@ package «etna-lean-systemf-basalt» where
   buildDir := if fuzz then ".lake" / "build-fuzz" else defaultBuildDir
 
 /-- The System F workload's properties under Basalt generators (`BasaltSystemF.Gen`,
-`BasaltSystemF.Naive`, `BasaltSystemF.Props`). -/
+`BasaltSystemF.Naive`, `BasaltSystemF.Scoped`,
+`BasaltSystemF.Props`). -/
 @[default_target] lean_lib BasaltSystemF where
-  roots := #[`BasaltSystemF.Gen, `BasaltSystemF.Naive, `BasaltSystemF.Props,
+  roots := #[`BasaltSystemF.Gen, `BasaltSystemF.Naive, `BasaltSystemF.Scoped, `BasaltSystemF.Props,
     `BasaltSystemF.BytesBackend, `BasaltSystemF.Modes]
   moreLeancArgs := fuzzFlags
 

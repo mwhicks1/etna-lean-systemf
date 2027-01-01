@@ -8,6 +8,7 @@ strategies = [
   "typeBased",
   "basaltTypedSized",
   "basaltNaive",
+  "basaltScoped",
   "basaltTypedSizedPlain",
   "basaltTypedSizedBytes",
   "basaltTypedSizedRandom",
@@ -22,6 +23,13 @@ strategies = [
   "basaltNaiveFuzzCmp",
   "basaltNaiveHybrid",
   "basaltNaiveHybridCmp",
+  "basaltScopedPlain",
+  "basaltScopedBytes",
+  "basaltScopedRandom",
+  "basaltScopedFuzz",
+  "basaltScopedFuzzCmp",
+  "basaltScopedHybrid",
+  "basaltScopedHybridCmp",
 ]
 
 mutations = [

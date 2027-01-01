@@ -3,6 +3,7 @@ import EtnaLean.Runner
 import EtnaLean.SystemF.Props
 import BasaltSystemF.Gen
 import BasaltSystemF.Naive
+import BasaltSystemF.Scoped
 /-!
 # ETNA System F: the workload's properties as Basalt properties
 
@@ -34,8 +35,12 @@ def basaltTypedSized : Strategy :=
 /-- The weak generator (`BasaltSystemF.Naive`): untyped terms of depth at most `sizedDepth`. -/
 def basaltNaive : Strategy := ⟨"basaltNaive", fun _ _ => genTermNaive sizedDepth, sizedDepth⟩
 
+/-- Well-scoped, untyped closed terms (`BasaltSystemF.Scoped`) of depth at most `sizedDepth`:
+between `basaltNaive` and `basaltTypedSized`. -/
+def basaltScoped : Strategy := ⟨"basaltScoped", fun _ _ => genTermScoped sizedDepth 0 0, sizedDepth⟩
+
 /-- The Basalt strategies (no unbounded `basaltTyped`, unlike STLC: see the README). -/
-def strategies : List Strategy := [basaltTypedSized, basaltNaive]
+def strategies : List Strategy := [basaltTypedSized, basaltNaive, basaltScoped]
 
 /-- With `BASALT_DESCRIBE` set, every test fails with `<pass|fail|discard> <inputs>`, so that a
 replay by Basalt's `measure` backend reports every test's inputs, not only a failing one's. -/
