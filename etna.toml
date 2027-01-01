@@ -2,7 +2,27 @@ name = "systemf-lean"
 language = "Lean"
 description = "System F with subtyping property-based testing workload (Lean 4, Plausible and Basalt)."
 
-strategies = ["bespoke", "bespokeRecursive", "typeBased", "basaltTypedSized"]
+strategies = [
+  "bespoke",
+  "bespokeRecursive",
+  "typeBased",
+  "basaltTypedSized",
+  "basaltNaive",
+  "basaltTypedSizedPlain",
+  "basaltTypedSizedBytes",
+  "basaltTypedSizedRandom",
+  "basaltTypedSizedFuzz",
+  "basaltTypedSizedFuzzCmp",
+  "basaltTypedSizedHybrid",
+  "basaltTypedSizedHybridCmp",
+  "basaltNaivePlain",
+  "basaltNaiveBytes",
+  "basaltNaiveRandom",
+  "basaltNaiveFuzz",
+  "basaltNaiveFuzzCmp",
+  "basaltNaiveHybrid",
+  "basaltNaiveHybridCmp",
+]
 
 mutations = [
   "tshift_tvar_all",

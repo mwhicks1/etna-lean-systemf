@@ -11,8 +11,8 @@ and Racket workloads do; Rocq's version is a mutant, see below), with a second b
 ported from the Racket workload (etna-racket-systemf, `src/Generation.rkt`). Types and terms use de Bruijn indices for both term
 and type variables. The shared runner, test loop and property combinators come from
 [etna-lean-lib](https://github.com/alpaylan/etna-lean-lib).
-One more strategy, in the `basalt/` subpackage, runs the same properties under a Basalt generator
-([Basalt strategy](#basalt-strategy)).
+Two more strategies, in the `basalt/` subpackage, run the same properties under Basalt generators,
+and each of them also under each of Basalt's backends ([Basalt strategies](#basalt-strategies)).
 Part of [ephyra](https://github.com/datadog-labs/ephyra) (bug quantification).
 
 ## Usage
@@ -63,7 +63,7 @@ marauders reset                       # back to the correct code
 etna-cli does the same: it runs marauders `reset_all` + `set_variant` for the task's mutation,
 then the build steps (`lake build`), then the `solve` step (for the Plausible strategies:
 `lake exe etna SystemF active ${property} ${strategy} --seed ${seed}`, run in `${workload_path}`;
-for `basaltTypedSized` see [Basalt strategy](#basalt-strategy)).
+for the Basalt strategies see [Basalt strategies](#basalt-strategies)).
 
 As in Rocq, the type checker (`getVar`, `getBound`, `promoteTVar`, `subCheck`, `getTyp`,
 `typeCheck`) is part of `Impl.lean` and calls `tshift` and `tsubst`, so under a `tshift_*` or
@@ -98,11 +98,17 @@ EtnaLean/SystemF/Registry.lean    the workload value for the runner (variant `ac
 Main.lean                         the runner (`Etna.runMain [SystemF.workload]`)
 etna.toml, steps.json, marauder.toml   Etna metadata
 results/systemf-seed0.jsonl       the seed-0 campaign (below)
-basalt/                           the Basalt strategy (a separate Lake package; "Basalt strategy")
+basalt/                           the Basalt strategies (a separate Lake package; "Basalt strategies")
   BasaltSystemF/Gen.lean          the generator
   BasaltSystemF/Props.lean        the properties as Basalt properties
   BasaltSystemF/Main.lean         the runner `etna_basalt`
-results/systemf-basalt-seed0.jsonl   the Basalt strategy's campaign
+  BasaltSystemF/Naive.lean        the weak generator `basaltNaive`
+  BasaltSystemF/Modes.lean        the `<generator><Mode>` strategies (run by `etna_basalt`)
+  BasaltSystemF/FuzzMain.lean     the fuzz executable `basalt_fuzz` (Basalt's `fuzz-run/build.sh`)
+  BasaltSystemF/PlainMain.lean    `basalt_plain`: uninstrumented random testing; `bytes`, `record`
+  BasaltSystemF/BytesBackend.lean `basalt_plain`'s `bytes` backend
+  etna-measure.py, measures.py   the `sample` capability of the `<generator><Mode>` strategies
+results/systemf-basalt-seed0.jsonl   `basaltTypedSized`'s campaign
 ```
 
 - **Properties**: `SinglePreserve` (one parallel reduction step `pstep` preserves the type, up to
@@ -125,8 +131,9 @@ results/systemf-basalt-seed0.jsonl   the Basalt strategy's campaign
     generators (`fetch-candidate-typs`, `gen:cand`, `gen:replace-typ`) are the working versions,
     and (4) its sizes are 4 and 4 (Rocq: 5 and 5). Each difference is noted in `Strategies.lean`
     (`Racket.*`, `TermAlgorithm.recursiveBodies`).
-  - `basaltTypedSized`: a Basalt generator, in the `basalt/` subpackage
-    ([Basalt strategy](#basalt-strategy)).
+  - `basaltTypedSized` and `basaltNaive`: Basalt generators, in the `basalt/` subpackage, and
+    `<generator><Mode>`, one of them under one of Basalt's backends
+    ([Basalt strategies](#basalt-strategies)).
   - `typeBased`: derived `Arbitrary` for `Typ` and `Term` (the Rocq workload has no type-based
     generator for System F; this is the naive baseline STLC has). Almost no derived term is closed
     and well-typed (3 of 10^5 at seed 0), so it finds nothing.
@@ -145,8 +152,8 @@ results/systemf-basalt-seed0.jsonl   the Basalt strategy's campaign
 
 `results/systemf-seed0.jsonl`: every (variant, property, Plausible strategy), seed 0, size 10, 10^5 attempts,
 with `--shrink` (120 runs; the `variant` field is the activated mutant, `base` for the correct code;
-each mutant ran as `active` after `marauders set`). The Basalt strategy's campaign is in
-[Basalt strategy](#basalt-strategy).
+each mutant ran as `active` after `marauders set`). `basaltTypedSized`'s campaign is in
+[Basalt strategies](#basalt-strategies).
 
 - **Base code**: `bespoke` and `bespokeRecursive` pass both properties at 10^5 tests (and at 10^6,
   seed 0, not in the file); `typeBased` passes both with 3 tests and 99,997 discards.
@@ -195,12 +202,14 @@ etna-cli runs the correct code too. Each mutation group has a `[tasks.injection]
 "marauders"`, the line of the variant's header in `EtnaLean/SystemF/Impl.lean` and the function it
 is in) and a `[tasks.bug]` block (the invariant the mutant breaks, and how).
 
-## Basalt strategy
+## Basalt strategies
 
-One more strategy, `basaltTypedSized`, runs the same 2 properties (the active `Impl.lean`'s
+Two more strategies, `basaltTypedSized` and `basaltNaive`, run the same 2 properties (the active `Impl.lean`'s
 `Spec.props`, called, not copied) under [Basalt](https://github.com/hgoldstein95/basalt) (commit
-`ffca97ec79534b2f75b50058cfb8655a24416920`), a library of random generators for PBT, as
+`08d314691a93f5c749e1bf578cc0b4d1736104d6`), a library of random generators for PBT, as
 etna-lean-stlc's Basalt strategies do. There is no unbounded `basaltTyped` (STLC has one, below).
+Each generator also runs under each of Basalt's backends, as the strategy `<generator><Mode>`
+([Basalt's backends](#basalts-backends)).
 
 **Packaging.** As in etna-lean-stlc: Basalt requires Mathlib (`v4.36.0`) and SplitMix, so it lives in
 its own Lake package, `basalt/` (`basalt/lakefile.lean`, its own `lake-manifest.json`, the same pins
@@ -247,6 +256,11 @@ time goes to the properties' reduction and type checking of the huge terms). It 
 10^5 campaign, so it is not registered (STLC's `basaltTyped` passes 10^4 attempts and exceeds 20 GB
 at 2·10^4).
 
+`basaltNaive` (`basalt/BasaltSystemF/Naive.lean`: `genTermNaive 5`) is the Basalt counterpart of
+`typeBased`: every constructor of `Typ` and `Term` equally likely, depth at most 5, indices drawn
+from `[0, 3]` whatever the context, so nearly every term is ill-typed (99.5% are discarded): a weak
+generator.
+
 Each property draws its one `Term` argument from the generator, then `assume`s on `none` and
 `check`s on `some b` (`basalt/BasaltSystemF/Props.lean`).
 
@@ -258,7 +272,7 @@ source:
 cd basalt
 lake exe cache get
 lake build
-lake exe etna_basalt SystemF active <property|all> basaltTypedSized [--seed N] [--attempts N]
+lake exe etna_basalt SystemF active <property|all> <basaltTypedSized|basaltNaive> [--seed N] [--attempts N]
                      [--shrink] [--shrink-steps N]
 ```
 
@@ -272,15 +286,17 @@ with etna-lean-lib's greedy shrinker and the root package's `Shrinkable Term` (t
 `shrunk`).
 
 `steps.json` keys its setup, build and solve steps on the strategy (a `Match` over the tags
-`plausible` and `basalt`), as etna-lean-stlc's. For `basaltTypedSized`, setup fetches Mathlib's cache
-in `basalt/` once per workload checkout (`"once": true`) and the build runs `lake build` at the root
-and then in `basalt/`; for a Plausible strategy both are no-ops beyond the root `lake build`, so a
-Plausible experiment never downloads or builds Mathlib. etna-cli builds before each task whose
-strategy needs a different build than the last one, so Basalt is built outside the timed solve.
-Solve runs `lake exe etna ...` at the root or `lake exe etna_basalt ...` in `basalt/`. This needs
-etna-cli 0.2.1 or later (strategy-keyed builds).
+`plausible`, `basalt` and `basaltModes`). For a Basalt strategy, setup fetches Mathlib's cache in
+`basalt/` once per workload checkout (`"once": true`) and the build runs `lake build` at the root and
+then `lake build etna_basalt basalt_plain` in `basalt/`, and for a `<generator><Mode>` strategy also
+Basalt's `fuzz-run/build.sh` (below); for a Plausible strategy both are no-ops beyond the root `lake
+build`, so a Plausible experiment never downloads or builds Mathlib. etna-cli builds before each task
+whose strategy needs a different build than the last one, so Basalt is built outside the timed solve.
+Solve runs `lake exe etna ...` at the root or the built `basalt/.lake/build/bin/etna_basalt ...`. This
+needs etna-cli 0.2.1 or later (strategy-keyed builds, alpaylan/etna-cli#87; 0.2.0 rejects a `Match`
+on the strategy in build steps).
 
-**Results.** `results/systemf-basalt-seed0.jsonl`: every (variant, property), seed 0, 10^5 attempts,
+**Results.** `results/systemf-basalt-seed0.jsonl` (Basalt `ffca97e`): every (variant, property), seed 0, 10^5 attempts,
 with `--shrink` (the `variant` field is the activated mutant, `base` for the correct code), and the
 two `get_bound_no_shift` rows rerun at 10^7 attempts.
 
@@ -299,6 +315,29 @@ two `get_bound_no_shift` rows rerun at 10^7 attempts.
   instantiates, typed by the mutant at a type the reduct does not have. The smallest one is at the
   generator's full depth (`TApp`, `TAbs`, `TAbs`, `Abs`, `App`, `Var` at sizes 5 to 0), with the
   type application's body abstracting exactly the right occurrence, hence the rarity.
+
+### Basalt's backends
+
+`<generator><Mode>`, for each Basalt generator above and `Mode` one of `Plain`, `Bytes`, `Random`,
+`Fuzz`, `FuzzCmp`, `Hybrid`, `HybridCmp`, runs the property `<generator>/<property>` under one of
+Basalt's backends (Basalt's `fuzz-run/README.md`; the list is `basalt/BasaltSystemF/Modes.lean`'s): `Plain`
+is random testing in the uninstrumented `basalt_plain`, `Bytes` Basalt's byte-level decoder on random
+bytes there, and the others run in the fuzz executable `basalt/fuzz-run/basalt_fuzz` (random testing
+with coverage counted, coverage-guided fuzzing with libFuzzer, with `--cmp`, `--hybrid`, or both). The
+fuzz executable is built by Basalt's `fuzz-run/build.sh` with the workload as the code under test:
+
+```
+cd basalt
+FUZZ_PKG=. FUZZ_EXE=basalt_fuzz FUZZ_UNDER_TEST=.. .lake/packages/basalt/fuzz-run/build.sh
+.lake/build/bin/etna_basalt SystemF active <property|all> basaltNaiveFuzz [--seed N] [--attempts N]
+```
+
+Such a build (`-Kfuzz=1`) compiles the workload with SanitizerCoverage into `.lake/build-fuzz`, in
+both packages, so the ordinary build is left as it was. Unlike the in-process strategies, a
+`<generator><Mode>` run has no test budget unless `--attempts` is given (the experiment's timeout
+stops it), and `--attempts N` becomes the backend's `-runs=N`. `size` is `null`. The `sample`
+capability (`basalt/etna-measure.py`, `basalt/measures.py`) measures what such a strategy generates
+on the unmutated workload.
 
 ## Proofs
 

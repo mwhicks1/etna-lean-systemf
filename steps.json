@@ -30,6 +30,18 @@
               "run_at": "${workload_path}/basalt",
               "once": true
             }
+          },
+          "basaltModes": {
+            "Command": {
+              "command": "lake",
+              "args": [
+                "exe",
+                "cache",
+                "get"
+              ],
+              "run_at": "${workload_path}/basalt",
+              "once": true
+            }
           }
         }
       }
@@ -59,9 +71,60 @@
             "Command": {
               "command": "lake",
               "args": [
-                "build"
+                "build",
+                "etna_basalt",
+                "basalt_plain"
               ],
-              "run_at": "${workload_path}/basalt"
+              "run_at": "${workload_path}/basalt",
+              "env": {
+                "MATHLIB_NO_CACHE_ON_UPDATE": "1"
+              }
+            }
+          },
+          "basaltModes": {
+            "Command": {
+              "command": "lake",
+              "args": [
+                "build",
+                "etna_basalt",
+                "basalt_plain"
+              ],
+              "run_at": "${workload_path}/basalt",
+              "env": {
+                "MATHLIB_NO_CACHE_ON_UPDATE": "1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "Match": {
+        "value": "strategy",
+        "options": {
+          "plausible": {
+            "Command": {
+              "command": "true",
+              "args": []
+            }
+          },
+          "basalt": {
+            "Command": {
+              "command": "true",
+              "args": []
+            }
+          },
+          "basaltModes": {
+            "Command": {
+              "command": ".lake/packages/basalt/fuzz-run/build.sh",
+              "args": [],
+              "run_at": "${workload_path}/basalt",
+              "env": {
+                "MATHLIB_NO_CACHE_ON_UPDATE": "1",
+                "FUZZ_PKG": ".",
+                "FUZZ_EXE": "basalt_fuzz",
+                "FUZZ_UNDER_TEST": ".."
+              }
             }
           }
         }
@@ -75,7 +138,24 @@
       "typeBased"
     ],
     "basalt": [
-      "basaltTypedSized"
+      "basaltTypedSized",
+      "basaltNaive"
+    ],
+    "basaltModes": [
+      "basaltTypedSizedPlain",
+      "basaltTypedSizedBytes",
+      "basaltTypedSizedRandom",
+      "basaltTypedSizedFuzz",
+      "basaltTypedSizedFuzzCmp",
+      "basaltTypedSizedHybrid",
+      "basaltTypedSizedHybridCmp",
+      "basaltNaivePlain",
+      "basaltNaiveBytes",
+      "basaltNaiveRandom",
+      "basaltNaiveFuzz",
+      "basaltNaiveFuzzCmp",
+      "basaltNaiveHybrid",
+      "basaltNaiveHybridCmp"
     ]
   },
   "capabilities": {
@@ -102,16 +182,50 @@
             },
             "basalt": {
               "Command": {
-                "command": "lake",
+                "command": "${workload_path}/basalt/.lake/build/bin/etna_basalt",
                 "args": [
-                  "exe",
-                  "etna_basalt",
                   "SystemF",
                   "active",
                   "${property}",
                   "${strategy}",
                   "--seed",
                   "${seed}"
+                ],
+                "run_at": "${workload_path}/basalt"
+              }
+            },
+            "basaltModes": {
+              "Command": {
+                "command": "${workload_path}/basalt/.lake/build/bin/etna_basalt",
+                "args": [
+                  "SystemF",
+                  "active",
+                  "${property}",
+                  "${strategy}",
+                  "--seed",
+                  "${seed}"
+                ],
+                "run_at": "${workload_path}/basalt"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "sample": [
+      {
+        "Match": {
+          "value": "strategy",
+          "options": {
+            "basaltModes": {
+              "Command": {
+                "command": "python3",
+                "args": [
+                  "etna-measure.py",
+                  "${property}",
+                  "${strategy}",
+                  "${seed}",
+                  "${timeout}"
                 ],
                 "run_at": "${workload_path}/basalt"
               }
